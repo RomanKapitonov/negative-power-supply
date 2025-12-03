@@ -1,0 +1,4237 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 13.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[    140476,       4229]
+NotebookOptionsPosition[    138430,       4194]
+NotebookOutlinePosition[    138889,       4211]
+CellTagsIndexPosition[    138846,       4208]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{"Alternative", ":", 
+    RowBox[{"Use", " ", 
+     RowBox[{"Mathematica", "'"}], "s", " ", "optimization", " ", "to", " ", 
+     "find", " ", "global", " ", "best"}]}], "*)"}], 
+  RowBox[{
+   RowBox[{
+    RowBox[{"ClearAll", "[", "\"\<Global`*\>\"", "]"}], ";"}], "\n", 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", "Parameters", "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Voutabs", "=", "9"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Vref", "=", "1.221"}], ";"}], "  ", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Reference", " ", "voltage", " ", "for", " ", "new", " ", "formula"}], 
+    "*)"}], "\n", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"E24", " ", "standard", " ", "values"}], "*)"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"e24", "=", 
+     RowBox[{"{", 
+      RowBox[{
+      "10", ",", "11", ",", "12", ",", "13", ",", "15", ",", "16", ",", "18", 
+       ",", "20", ",", "22", ",", "24", ",", "27", ",", "30", ",", "33", ",", 
+       "36", ",", "39", ",", "43", ",", "47", ",", "51", ",", "56", ",", "62",
+        ",", "68", ",", "75", ",", "82", ",", "91"}], "}"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"mults", "=", 
+     RowBox[{"10", "^", 
+      RowBox[{"Range", "[", 
+       RowBox[{"0", ",", "5"}], "]"}]}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"stdVals", "=", 
+     RowBox[{"Flatten", "[", 
+      RowBox[{"Outer", "[", 
+       RowBox[{"Times", ",", "e24", ",", "mults"}], "]"}], "]"}]}], ";"}], 
+   "\n", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"R1", " ", "range"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"r1Range", "=", 
+     RowBox[{"Select", "[", 
+      RowBox[{"stdVals", ",", 
+       RowBox[{
+        RowBox[{"10000", "<=", "#", "<=", "150000"}], "&"}]}], "]"}]}], ";"}],
+    "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Objective", ":", 
+     RowBox[{"minimize", " ", "error", " ", "for", " ", "each", " ", "R1"}]}],
+     "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"optimizeForR1", "[", "r1_", "]"}], ":=", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+        "target", ",", "singleBest", ",", "singleVal", ",", "singleErr", ",", 
+         "seriesBest", ",", "parallelBest", ",", "seriesVal", ",", 
+         "seriesErr", ",", "parallelVal", ",", "parallelErr", ",", 
+         "comboBest"}], "}"}], ",", 
+       RowBox[{"(*", 
+        RowBox[{
+         RowBox[{"New", " ", 
+          RowBox[{"formula", ":", "R2"}]}], "=", 
+         RowBox[{"R1", "*", 
+          RowBox[{"1.221", "/", 
+           RowBox[{"(", 
+            RowBox[{"Vout", "-", "1.221"}], ")"}]}]}]}], "*)"}], 
+       RowBox[{
+        RowBox[{"target", "=", 
+         RowBox[{"N", "[", 
+          RowBox[{"r1", "*", 
+           RowBox[{"Vref", "/", 
+            RowBox[{"(", 
+             RowBox[{"Voutabs", "-", "Vref"}], ")"}]}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{
+         "Find", " ", "best", " ", "single", " ", "resistor", " ", "match"}], 
+         "*)"}], 
+        RowBox[{"singleBest", "=", 
+         RowBox[{
+          RowBox[{"MinimalBy", "[", 
+           RowBox[{"stdVals", ",", 
+            RowBox[{
+             RowBox[{"Abs", "[", 
+              RowBox[{"#", "-", "target"}], "]"}], "&"}], ",", "1"}], "]"}], 
+          "[", 
+          RowBox[{"[", "1", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"singleVal", "=", 
+         RowBox[{"N", "[", "singleBest", "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"singleErr", "=", 
+         RowBox[{"N", "[", 
+          RowBox[{"100", "*", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"singleVal", "-", "target"}], ")"}], "/", "target"}]}], 
+          "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{"Find", " ", "best", " ", "series", " ", "combination"}], 
+         "*)"}], 
+        RowBox[{"seriesBest", "=", 
+         RowBox[{
+          RowBox[{"MinimalBy", "[", 
+           RowBox[{
+            RowBox[{"Tuples", "[", 
+             RowBox[{"stdVals", ",", "2"}], "]"}], ",", 
+            RowBox[{
+             RowBox[{"Abs", "[", 
+              RowBox[{
+               RowBox[{"#", "[", 
+                RowBox[{"[", "1", "]"}], "]"}], "+", 
+               RowBox[{"#", "[", 
+                RowBox[{"[", "2", "]"}], "]"}], "-", "target"}], "]"}], "&"}],
+             ",", "1"}], "]"}], "[", 
+          RowBox[{"[", "1", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{"Find", " ", "best", " ", "parallel", " ", "combination"}], 
+         "*)"}], 
+        RowBox[{"parallelBest", "=", 
+         RowBox[{
+          RowBox[{"MinimalBy", "[", 
+           RowBox[{
+            RowBox[{"Tuples", "[", 
+             RowBox[{"stdVals", ",", "2"}], "]"}], ",", 
+            RowBox[{
+             RowBox[{"Abs", "[", 
+              RowBox[{
+               RowBox[{"N", "[", 
+                RowBox[{
+                 RowBox[{"(", 
+                  RowBox[{
+                   RowBox[{"#", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "*", 
+                   RowBox[{"#", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}]}], ")"}], "/", 
+                 RowBox[{"(", 
+                  RowBox[{
+                   RowBox[{"#", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "+", 
+                   RowBox[{"#", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}]}], ")"}]}], "]"}], "-", 
+               "target"}], "]"}], "&"}], ",", "1"}], "]"}], "[", 
+          RowBox[{"[", "1", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{
+          RowBox[{
+          "Compare", " ", "series", " ", "and", " ", "parallel", " ", "for", 
+           " ", "best", " ", "2"}], "-", 
+          RowBox[{"resistor", " ", "combo"}]}], "*)"}], 
+        RowBox[{"seriesVal", "=", 
+         RowBox[{"N", "[", 
+          RowBox[{
+           RowBox[{"seriesBest", "[", 
+            RowBox[{"[", "1", "]"}], "]"}], "+", 
+           RowBox[{"seriesBest", "[", 
+            RowBox[{"[", "2", "]"}], "]"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"seriesErr", "=", 
+         RowBox[{"N", "[", 
+          RowBox[{"100", "*", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"seriesVal", "-", "target"}], ")"}], "/", "target"}]}], 
+          "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"parallelVal", "=", 
+         RowBox[{"N", "[", 
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{"parallelBest", "[", 
+              RowBox[{"[", "1", "]"}], "]"}], "*", 
+             RowBox[{"parallelBest", "[", 
+              RowBox[{"[", "2", "]"}], "]"}]}], ")"}], "/", 
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{"parallelBest", "[", 
+              RowBox[{"[", "1", "]"}], "]"}], "+", 
+             RowBox[{"parallelBest", "[", 
+              RowBox[{"[", "2", "]"}], "]"}]}], ")"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"parallelErr", "=", 
+         RowBox[{"N", "[", 
+          RowBox[{"100", "*", 
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"parallelVal", "-", "target"}], ")"}], "/", "target"}]}],
+           "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"comboBest", "=", 
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"Abs", "[", "seriesErr", "]"}], "<", 
+            RowBox[{"Abs", "[", "parallelErr", "]"}]}], ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"seriesBest", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], "/", "1000."}], ",", 
+             RowBox[{
+              RowBox[{"seriesBest", "[", 
+               RowBox[{"[", "2", "]"}], "]"}], "/", "1000."}], ",", 
+             "seriesVal", ",", "\"\<Series\>\"", ",", "seriesErr"}], "}"}], 
+           ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"parallelBest", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], "/", "1000."}], ",", 
+             RowBox[{
+              RowBox[{"parallelBest", "[", 
+               RowBox[{"[", "2", "]"}], "]"}], "/", "1000."}], ",", 
+             "parallelVal", ",", "\"\<Parallel\>\"", ",", "parallelErr"}], 
+            "}"}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{
+          RowBox[{"Return", ":", "R1"}], ",", "target", ",", 
+          RowBox[{"single", " ", "resistor", " ", "data"}], ",", 
+          RowBox[{"combo", " ", "resistor", " ", "data"}]}], "*)"}], 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"r1", "/", "1000."}], ",", "target", ",", 
+          RowBox[{"singleBest", "/", "1000."}], ",", "singleVal", ",", 
+          "singleErr", ",", 
+          RowBox[{"comboBest", "[", 
+           RowBox[{"[", "1", "]"}], "]"}], ",", 
+          RowBox[{"comboBest", "[", 
+           RowBox[{"[", "2", "]"}], "]"}], ",", 
+          RowBox[{"comboBest", "[", 
+           RowBox[{"[", "3", "]"}], "]"}], ",", 
+          RowBox[{"comboBest", "[", 
+           RowBox[{"[", "4", "]"}], "]"}], ",", 
+          RowBox[{"comboBest", "[", 
+           RowBox[{"[", "5", "]"}], "]"}]}], "}"}]}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Compute", " ", "all", " ", "results"}], "*)"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"results", "=", 
+     RowBox[{"ParallelMap", "[", 
+      RowBox[{"optimizeForR1", ",", "r1Range"}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Sort", " ", "by", " ", "best", " ", "overall", " ", "error", " ", 
+     RowBox[{"(", 
+      RowBox[{"minimum", " ", "of", " ", "single", " ", "or", " ", "combo"}], 
+      ")"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"sorted", "=", 
+     RowBox[{"SortBy", "[", 
+      RowBox[{"results", ",", 
+       RowBox[{
+        RowBox[{"Min", "[", 
+         RowBox[{
+          RowBox[{"Abs", "[", 
+           RowBox[{"#", "[", 
+            RowBox[{"[", "5", "]"}], "]"}], "]"}], ",", 
+          RowBox[{"Abs", "[", 
+           RowBox[{"#", "[", 
+            RowBox[{"[", "10", "]"}], "]"}], "]"}]}], "]"}], "&"}]}], "]"}]}],
+     ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Display", " ", "complete", " ", "results"}], "*)"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"formattedResults", "=", 
+     RowBox[{"Map", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"NumberForm", "[", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "1", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"6", ",", "1"}], "}"}]}], "]"}], ",", 
+          RowBox[{"NumberForm", "[", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "2", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"8", ",", "2"}], "}"}]}], "]"}], ",", 
+          RowBox[{"NumberForm", "[", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "3", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"6", ",", "1"}], "}"}]}], "]"}], ",", 
+          RowBox[{"NumberForm", "[", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "4", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"8", ",", "2"}], "}"}]}], "]"}], ",", 
+          RowBox[{"NumberForm", "[", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "5", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"6", ",", "3"}], "}"}]}], "]"}], ",", 
+          RowBox[{"NumberForm", "[", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "6", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"6", ",", "1"}], "}"}]}], "]"}], ",", 
+          RowBox[{"NumberForm", "[", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "7", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"6", ",", "1"}], "}"}]}], "]"}], ",", 
+          RowBox[{"NumberForm", "[", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "8", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"8", ",", "2"}], "}"}]}], "]"}], ",", 
+          RowBox[{"#", "[", 
+           RowBox[{"[", "9", "]"}], "]"}], ",", 
+          RowBox[{"NumberForm", "[", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "10", "]"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"6", ",", "3"}], "}"}]}], "]"}]}], "}"}], "&"}], ",", 
+       "sorted"}], "]"}]}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{
+    "Print", "[", 
+     "\"\<Complete Results: Single Resistor vs Two-Resistor Combinations\\n\>\
+\"", "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Grid", "[", 
+      RowBox[{
+       RowBox[{"Prepend", "[", 
+        RowBox[{"formattedResults", ",", 
+         RowBox[{"{", 
+          RowBox[{
+          "\"\<R1\\n(k\[CapitalOmega])\>\"", ",", 
+           "\"\<R2 Target\\n(\[CapitalOmega])\>\"", ",", 
+           "\"\<Single\\nR2 (k\[CapitalOmega])\>\"", ",", 
+           "\"\<Single\\nActual (\[CapitalOmega])\>\"", ",", 
+           "\"\<Single\\nError (%)\>\"", ",", 
+           "\"\<Combo\\nR1 (k\[CapitalOmega])\>\"", ",", 
+           "\"\<Combo\\nR2 (k\[CapitalOmega])\>\"", ",", 
+           "\"\<Combo\\nActual (\[CapitalOmega])\>\"", ",", 
+           "\"\<Combo\\nConfig\>\"", ",", "\"\<Combo\\nError (%)\>\""}], 
+          "}"}]}], "]"}], ",", 
+       RowBox[{"Frame", "->", "All"}], ",", 
+       RowBox[{"Alignment", "->", 
+        RowBox[{"{", 
+         RowBox[{"{", 
+          RowBox[{
+          "Right", ",", "Right", ",", "Right", ",", "Right", ",", "Right", 
+           ",", "Right", ",", "Right", ",", "Right", ",", "Center", ",", 
+           "Right"}], "}"}], "}"}]}], ",", 
+       RowBox[{"Background", "->", 
+        RowBox[{"{", 
+         RowBox[{"None", ",", 
+          RowBox[{"{", 
+           RowBox[{"LightBlue", ",", "None"}], "}"}]}], "}"}]}], ",", 
+       RowBox[{"Spacings", "->", 
+        RowBox[{"{", 
+         RowBox[{"2", ",", "1"}], "}"}]}]}], "]"}], "]"}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Sort", " ", "by", " ", "single", " ", "resistor", " ", "error"}],
+     "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"sortedBySingle", "=", 
+     RowBox[{"SortBy", "[", 
+      RowBox[{"results", ",", 
+       RowBox[{
+        RowBox[{"Abs", "[", 
+         RowBox[{"#", "[", 
+          RowBox[{"[", "5", "]"}], "]"}], "]"}], "&"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{
+    "Print", "[", "\"\<\\n\\nTop 10 Best Single Resistor Matches:\\n\>\"", 
+     "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Grid", "[", 
+      RowBox[{
+       RowBox[{"Prepend", "[", 
+        RowBox[{
+         RowBox[{"Map", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"NumberForm", "[", 
+               RowBox[{
+                RowBox[{"#", "[", 
+                 RowBox[{"[", "1", "]"}], "]"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"6", ",", "1"}], "}"}]}], "]"}], ",", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{
+                RowBox[{"#", "[", 
+                 RowBox[{"[", "2", "]"}], "]"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"8", ",", "2"}], "}"}]}], "]"}], ",", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{
+                RowBox[{"#", "[", 
+                 RowBox[{"[", "3", "]"}], "]"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"6", ",", "1"}], "}"}]}], "]"}], ",", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{
+                RowBox[{"#", "[", 
+                 RowBox[{"[", "4", "]"}], "]"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"8", ",", "2"}], "}"}]}], "]"}], ",", 
+              RowBox[{"Row", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"NumberForm", "[", 
+                  RowBox[{
+                   RowBox[{"#", "[", 
+                    RowBox[{"[", "5", "]"}], "]"}], ",", 
+                   RowBox[{"{", 
+                    RowBox[{"5", ",", "3"}], "}"}]}], "]"}], ",", 
+                 "\"\< %\>\""}], "}"}], "]"}]}], "}"}], "&"}], ",", 
+           RowBox[{"Take", "[", 
+            RowBox[{"sortedBySingle", ",", 
+             RowBox[{"Min", "[", 
+              RowBox[{"10", ",", 
+               RowBox[{"Length", "[", "sortedBySingle", "]"}]}], "]"}]}], 
+            "]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+          "\"\<R1 (k\[CapitalOmega])\>\"", ",", 
+           "\"\<R2 Target (\[CapitalOmega])\>\"", ",", 
+           "\"\<R2 Single (k\[CapitalOmega])\>\"", ",", 
+           "\"\<R2 Actual (\[CapitalOmega])\>\"", ",", "\"\<Error\>\""}], 
+          "}"}]}], "]"}], ",", 
+       RowBox[{"Frame", "->", "All"}], ",", 
+       RowBox[{"Alignment", "->", 
+        RowBox[{"{", 
+         RowBox[{"Center", ",", "Center"}], "}"}]}], ",", 
+       RowBox[{"Spacings", "->", 
+        RowBox[{"{", 
+         RowBox[{"2", ",", "1"}], "}"}]}], ",", 
+       RowBox[{"Background", "->", 
+        RowBox[{"{", 
+         RowBox[{"None", ",", 
+          RowBox[{"{", 
+           RowBox[{"LightGreen", ",", "None"}], "}"}]}], "}"}]}]}], "]"}], 
+     "]"}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Sort", " ", "by", " ", "two"}], "-", 
+     RowBox[{"resistor", " ", "combo", " ", "error"}]}], "*)"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"sortedByCombo", "=", 
+     RowBox[{"SortBy", "[", 
+      RowBox[{"results", ",", 
+       RowBox[{
+        RowBox[{"Abs", "[", 
+         RowBox[{"#", "[", 
+          RowBox[{"[", "10", "]"}], "]"}], "]"}], "&"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{
+    "Print", "[", "\"\<\\n\\nTop 10 Best Two-Resistor Combinations:\\n\>\"", 
+     "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Grid", "[", 
+      RowBox[{
+       RowBox[{"Prepend", "[", 
+        RowBox[{
+         RowBox[{"Map", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"NumberForm", "[", 
+               RowBox[{
+                RowBox[{"#", "[", 
+                 RowBox[{"[", "1", "]"}], "]"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"6", ",", "1"}], "}"}]}], "]"}], ",", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{
+                RowBox[{"#", "[", 
+                 RowBox[{"[", "2", "]"}], "]"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"8", ",", "2"}], "}"}]}], "]"}], ",", 
+              RowBox[{"Row", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"NumberForm", "[", 
+                  RowBox[{
+                   RowBox[{"#", "[", 
+                    RowBox[{"[", "6", "]"}], "]"}], ",", 
+                   RowBox[{"{", 
+                    RowBox[{"5", ",", "1"}], "}"}]}], "]"}], ",", 
+                 "\"\< + \>\"", ",", 
+                 RowBox[{"NumberForm", "[", 
+                  RowBox[{
+                   RowBox[{"#", "[", 
+                    RowBox[{"[", "7", "]"}], "]"}], ",", 
+                   RowBox[{"{", 
+                    RowBox[{"5", ",", "1"}], "}"}]}], "]"}], ",", 
+                 "\"\< k\[CapitalOmega]\>\""}], "}"}], "]"}], ",", 
+              RowBox[{"#", "[", 
+               RowBox[{"[", "9", "]"}], "]"}], ",", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{
+                RowBox[{"#", "[", 
+                 RowBox[{"[", "8", "]"}], "]"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"8", ",", "2"}], "}"}]}], "]"}], ",", 
+              RowBox[{"Row", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"NumberForm", "[", 
+                  RowBox[{
+                   RowBox[{"#", "[", 
+                    RowBox[{"[", "10", "]"}], "]"}], ",", 
+                   RowBox[{"{", 
+                    RowBox[{"5", ",", "3"}], "}"}]}], "]"}], ",", 
+                 "\"\< %\>\""}], "}"}], "]"}]}], "}"}], "&"}], ",", 
+           RowBox[{"Take", "[", 
+            RowBox[{"sortedByCombo", ",", 
+             RowBox[{"Min", "[", 
+              RowBox[{"10", ",", 
+               RowBox[{"Length", "[", "sortedByCombo", "]"}]}], "]"}]}], 
+            "]"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+          "\"\<R1 (k\[CapitalOmega])\>\"", ",", 
+           "\"\<R2 Target (\[CapitalOmega])\>\"", ",", 
+           "\"\<R2 Combination\>\"", ",", "\"\<Config\>\"", ",", 
+           "\"\<R2 Actual (\[CapitalOmega])\>\"", ",", "\"\<Error\>\""}], 
+          "}"}]}], "]"}], ",", 
+       RowBox[{"Frame", "->", "All"}], ",", 
+       RowBox[{"Alignment", "->", 
+        RowBox[{"{", 
+         RowBox[{"Center", ",", "Center"}], "}"}]}], ",", 
+       RowBox[{"Spacings", "->", 
+        RowBox[{"{", 
+         RowBox[{"2", ",", "1"}], "}"}]}], ",", 
+       RowBox[{"Background", "->", 
+        RowBox[{"{", 
+         RowBox[{"None", ",", 
+          RowBox[{"{", 
+           RowBox[{"LightYellow", ",", "None"}], "}"}]}], "}"}]}]}], "]"}], 
+     "]"}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Create", " ", "comparison", " ", "visualization"}], "*)"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"comparisonPlot", "=", 
+     RowBox[{"ListPlot", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Map", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"#", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], ",", 
+              RowBox[{"#", "[", 
+               RowBox[{"[", "5", "]"}], "]"}]}], "}"}], "&"}], ",", 
+           "sorted"}], "]"}], ",", 
+         RowBox[{"Map", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"#", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], ",", 
+              RowBox[{"#", "[", 
+               RowBox[{"[", "10", "]"}], "]"}]}], "}"}], "&"}], ",", 
+           "sorted"}], "]"}]}], "}"}], ",", 
+       RowBox[{"PlotMarkers", "->", 
+        RowBox[{"{", 
+         RowBox[{"Automatic", ",", "Medium"}], "}"}]}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<R1 (k\[CapitalOmega])\>\"", ",", "\"\<Error (%)\>\""}], 
+         "}"}]}], ",", 
+       RowBox[{
+       "PlotLabel", "->", 
+        "\"\<Error Comparison: Single Resistor vs Two-Resistor Combo\>\""}], 
+       ",", 
+       RowBox[{"PlotLegends", "->", 
+        RowBox[{"{", 
+         RowBox[{
+         "\"\<Single Resistor\>\"", ",", "\"\<Two-Resistor Combo\>\""}], 
+         "}"}]}], ",", 
+       RowBox[{"GridLines", "->", "Automatic"}], ",", 
+       RowBox[{"PlotRange", "->", "All"}], ",", 
+       RowBox[{"ImageSize", "->", "Large"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "comparisonPlot", "]"}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Summary", " ", "Statistics"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", "\"\<\\n=== Summary Statistics ===\>\"", "]"}], 
+    ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<Total combinations analyzed: \>\"", ",", 
+      RowBox[{"Length", "[", "sorted", "]"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "\"\<\\nSingle Resistor:\>\"", "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<  Best error: \>\"", ",", 
+      RowBox[{"NumberForm", "[", 
+       RowBox[{
+        RowBox[{"sortedBySingle", "[", 
+         RowBox[{"[", 
+          RowBox[{"1", ",", "5"}], "]"}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"6", ",", "3"}], "}"}]}], "]"}], ",", "\"\<%\>\""}], "]"}], 
+    ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<  Mean absolute error: \>\"", ",", 
+      RowBox[{"NumberForm", "[", 
+       RowBox[{
+        RowBox[{"Mean", "[", 
+         RowBox[{"Abs", "[", 
+          RowBox[{"sorted", "[", 
+           RowBox[{"[", 
+            RowBox[{"All", ",", "5"}], "]"}], "]"}], "]"}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"6", ",", "3"}], "}"}]}], "]"}], ",", "\"\<%\>\""}], "]"}], 
+    ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "\"\<\\nTwo-Resistor Combo:\>\"", "]"}], ";"}], 
+   "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<  Best error: \>\"", ",", 
+      RowBox[{"NumberForm", "[", 
+       RowBox[{
+        RowBox[{"sortedByCombo", "[", 
+         RowBox[{"[", 
+          RowBox[{"1", ",", "10"}], "]"}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"6", ",", "3"}], "}"}]}], "]"}], ",", "\"\<%\>\""}], "]"}], 
+    ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<  Mean absolute error: \>\"", ",", 
+      RowBox[{"NumberForm", "[", 
+       RowBox[{
+        RowBox[{"Mean", "[", 
+         RowBox[{"Abs", "[", 
+          RowBox[{"sorted", "[", 
+           RowBox[{"[", 
+            RowBox[{"All", ",", "10"}], "]"}], "]"}], "]"}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"6", ",", "3"}], "}"}]}], "]"}], ",", "\"\<%\>\""}], "]"}], 
+    ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Export", " ", "results"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"exportData", "=", 
+     RowBox[{"Prepend", "[", 
+      RowBox[{
+       RowBox[{"Map", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "1", "]"}], "]"}], ",", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "2", "]"}], "]"}], ",", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "3", "]"}], "]"}], ",", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "4", "]"}], "]"}], ",", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "5", "]"}], "]"}], ",", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "6", "]"}], "]"}], ",", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "7", "]"}], "]"}], ",", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "8", "]"}], "]"}], ",", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "9", "]"}], "]"}], ",", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "10", "]"}], "]"}]}], "}"}], "&"}], ",", "sorted"}],
+         "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{
+        "\"\<R1_kOhm\>\"", ",", "\"\<R2_Target_Ohm\>\"", ",", 
+         "\"\<Single_R2_kOhm\>\"", ",", "\"\<Single_Actual_Ohm\>\"", ",", 
+         "\"\<Single_Error_%\>\"", ",", "\"\<Combo_R1_kOhm\>\"", ",", 
+         "\"\<Combo_R2_kOhm\>\"", ",", "\"\<Combo_Actual_Ohm\>\"", ",", 
+         "\"\<Combo_Config\>\"", ",", "\"\<Combo_Error_%\>\""}], "}"}]}], 
+      "]"}]}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{"\"\<resistor_comparison.csv\>\"", ",", "exportData"}], "]"}], 
+    ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+    "Print", "[", "\"\<\\nResults exported to resistor_comparison.csv\>\"", 
+     "]"}], ";"}]}]}]], "Input",
+ CellChangeTimes->{{3.9729271630762815`*^9, 3.9729271630772533`*^9}, 
+   3.9729272728200226`*^9, {3.972928101860175*^9, 3.972928101915409*^9}, {
+   3.972928230396526*^9, 3.972928231474579*^9}, 3.9729284149694643`*^9, {
+   3.9730147454905114`*^9, 3.9730147458819256`*^9}, {3.9730149196446395`*^9, 
+   3.9730149205303397`*^9}, {3.9730150592462254`*^9, 
+   3.9730150594427633`*^9}, {3.973015215863541*^9, 3.9730152162701483`*^9}, {
+   3.973015266088829*^9, 3.973015266122989*^9}, {3.973074439263876*^9, 
+   3.9730744393767967`*^9}, {3.973074504596943*^9, 3.9730745099529963`*^9}, {
+   3.973075570662573*^9, 3.973075570957418*^9}, {3.973097335709058*^9, 
+   3.973097336321313*^9}, {3.973098598945368*^9, 3.973098616682102*^9}, {
+   3.973149250759508*^9, 3.9731492520455885`*^9}, {3.9731493595719185`*^9, 
+   3.973149359913973*^9}, {3.9731496892634597`*^9, 3.973149690472617*^9}, {
+   3.9731503228731527`*^9, 3.9731503229273615`*^9}},
+ CellLabel->
+  "In[7191]:=",ExpressionUUID->"816e2e89-b1ae-45cf-b3ec-5fb876b16b59"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData["\<\"Complete Results: Single Resistor vs Two-Resistor \
+Combinations\\n\"\>"], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.9731503252400784`*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"22429403-5d1c-4e71-a5da-61e32e8789a6"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"R1\\n(k\[CapitalOmega])\"\>", "\<\"R2 \
+Target\\n(\[CapitalOmega])\"\>", "\<\"Single\\nR2 (k\[CapitalOmega])\"\>", \
+"\<\"Single\\nActual (\[CapitalOmega])\"\>", "\<\"Single\\nError (%)\"\>", \
+"\<\"Combo\\nR1 (k\[CapitalOmega])\"\>", "\<\"Combo\\nR2 (k\[CapitalOmega])\"\
+\>", "\<\"Combo\\nActual (\[CapitalOmega])\"\>", "\<\"Combo\\nConfig\"\>", \
+"\<\"Combo\\nError (%)\"\>"},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"75.0\"\>",
+        ShowStringCharacters->False],
+       75.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"11772.08\"\>",
+        ShowStringCharacters->False],
+       11772.07867335133,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12.0\"\>",
+        ShowStringCharacters->False],
+       12.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12000.00\"\>",
+        ShowStringCharacters->False],
+       12000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.936\"\>",
+        ShowStringCharacters->False],
+       1.936117936117936,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12.0\"\>",
+        ShowStringCharacters->False],
+       12.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"620.0\"\>",
+        ShowStringCharacters->False],
+       620.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"11772.15\"\>",
+        ShowStringCharacters->False],
+       11772.151898734177`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.001\"\>",
+        ShowStringCharacters->False],
+       0.0006220259384792637,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"43.0\"\>",
+        ShowStringCharacters->False],
+       43.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6749.33\"\>",
+        ShowStringCharacters->False],
+       6749.325106054763,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6.8\"\>",
+        ShowStringCharacters->False],
+       6.8,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6800.00\"\>",
+        ShowStringCharacters->False],
+       6800.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.751\"\>",
+        ShowStringCharacters->False],
+       0.7508142391863337,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6.8\"\>",
+        ShowStringCharacters->False],
+       6.8,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"910.0\"\>",
+        ShowStringCharacters->False],
+       910.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6749.56\"\>",
+        ShowStringCharacters->False],
+       6749.5636998254795`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.004\"\>",
+        ShowStringCharacters->False],
+       0.003535075981192859,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"82.0\"\>",
+        ShowStringCharacters->False],
+       82.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12870.81\"\>",
+        ShowStringCharacters->False],
+       12870.806016197455`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"13.0\"\>",
+        ShowStringCharacters->False],
+       13.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"13000.00\"\>",
+        ShowStringCharacters->False],
+       13000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.004\"\>",
+        ShowStringCharacters->False],
+       1.003775394019291,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"13.0\"\>",
+        ShowStringCharacters->False],
+       13.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1300.0\"\>",
+        ShowStringCharacters->False],
+       1300.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12871.29\"\>",
+        ShowStringCharacters->False],
+       12871.287128712871`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.004\"\>",
+        ShowStringCharacters->False],
+       0.0037380138804836757`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"68.0\"\>",
+        ShowStringCharacters->False],
+       68.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"10673.35\"\>",
+        ShowStringCharacters->False],
+       10673.351330505206`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"11.0\"\>",
+        ShowStringCharacters->False],
+       11.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"11000.00\"\>",
+        ShowStringCharacters->False],
+       11000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3.060\"\>",
+        ShowStringCharacters->False],
+       3.0604133545310086`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"11.0\"\>",
+        ShowStringCharacters->False],
+       11.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"360.0\"\>",
+        ShowStringCharacters->False],
+       360.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"10673.85\"\>",
+        ShowStringCharacters->False],
+       10673.854447439353`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.005\"\>",
+        ShowStringCharacters->False],
+       0.004713767199898914,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"36.0\"\>",
+        ShowStringCharacters->False],
+       36.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5650.60\"\>",
+        ShowStringCharacters->False],
+       5650.597763208639,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5.6\"\>",
+        ShowStringCharacters->False],
+       5.6000000000000005`,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5600.00\"\>",
+        ShowStringCharacters->False],
+       5600.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.895\"\>",
+        ShowStringCharacters->False],
+       -0.8954408954408974,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.1\"\>",
+        ShowStringCharacters->False],
+       0.051000000000000004`,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5.6\"\>",
+        ShowStringCharacters->False],
+       5.6000000000000005`,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5651.00\"\>",
+        ShowStringCharacters->False],
+       5651.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Series\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.007\"\>",
+        ShowStringCharacters->False],
+       0.007118482118480162,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"16.0\"\>",
+        ShowStringCharacters->False],
+       16.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2511.38\"\>",
+        ShowStringCharacters->False],
+       2511.376783648284,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2.4\"\>",
+        ShowStringCharacters->False],
+       2.4,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2400.00\"\>",
+        ShowStringCharacters->False],
+       2400.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-4.435\"\>",
+        ShowStringCharacters->False],
+       -4.434889434889437,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2.7\"\>",
+        ShowStringCharacters->False],
+       2.7,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"36.0\"\>",
+        ShowStringCharacters->False],
+       36.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2511.63\"\>",
+        ShowStringCharacters->False],
+       2511.6279069767443`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.010\"\>",
+        ShowStringCharacters->False],
+       0.00999942860408118,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"100.0\"\>",
+        ShowStringCharacters->False],
+       100.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"15696.10\"\>",
+        ShowStringCharacters->False],
+       15696.104897801773`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"16.0\"\>",
+        ShowStringCharacters->False],
+       16.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"16000.00\"\>",
+        ShowStringCharacters->False],
+       16000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.936\"\>",
+        ShowStringCharacters->False],
+       1.9361179361179401`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"16.0\"\>",
+        ShowStringCharacters->False],
+       16.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"820.0\"\>",
+        ShowStringCharacters->False],
+       820.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"15693.78\"\>",
+        ShowStringCharacters->False],
+       15693.77990430622,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.015\"\>",
+        ShowStringCharacters->False],
+       -0.014812550697711828`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"10.0\"\>",
+        ShowStringCharacters->False],
+       10.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1569.61\"\>",
+        ShowStringCharacters->False],
+       1569.6104897801774`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.6\"\>",
+        ShowStringCharacters->False],
+       1.6,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1600.00\"\>",
+        ShowStringCharacters->False],
+       1600.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.936\"\>",
+        ShowStringCharacters->False],
+       1.936117936117934,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.6\"\>",
+        ShowStringCharacters->False],
+       1.6,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"82.0\"\>",
+        ShowStringCharacters->False],
+       82.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1569.38\"\>",
+        ShowStringCharacters->False],
+       1569.377990430622,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.015\"\>",
+        ShowStringCharacters->False],
+       -0.01481255069771762,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"91.0\"\>",
+        ShowStringCharacters->False],
+       91.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"14283.46\"\>",
+        ShowStringCharacters->False],
+       14283.455456999614`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"15.0\"\>",
+        ShowStringCharacters->False],
+       15.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"15000.00\"\>",
+        ShowStringCharacters->False],
+       15000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5.017\"\>",
+        ShowStringCharacters->False],
+       5.016605016605016,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"15.0\"\>",
+        ShowStringCharacters->False],
+       15.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"300.0\"\>",
+        ShowStringCharacters->False],
+       300.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"14285.71\"\>",
+        ShowStringCharacters->False],
+       14285.714285714286`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.016\"\>",
+        ShowStringCharacters->False],
+       0.015814301528590518`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"24.0\"\>",
+        ShowStringCharacters->False],
+       24.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3767.07\"\>",
+        ShowStringCharacters->False],
+       3767.065175472426,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3.9\"\>",
+        ShowStringCharacters->False],
+       3.9,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3900.00\"\>",
+        ShowStringCharacters->False],
+       3900.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3.529\"\>",
+        ShowStringCharacters->False],
+       3.528869778869777,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"110.0\"\>",
+        ShowStringCharacters->False],
+       110.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3.9\"\>",
+        ShowStringCharacters->False],
+       3.9,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3766.46\"\>",
+        ShowStringCharacters->False],
+       3766.4618086040387`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.016\"\>",
+        ShowStringCharacters->False],
+       -0.016016894857984923`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"47.0\"\>",
+        ShowStringCharacters->False],
+       47.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"7377.17\"\>",
+        ShowStringCharacters->False],
+       7377.169301966834,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"7.5\"\>",
+        ShowStringCharacters->False],
+       7.5,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"7500.00\"\>",
+        ShowStringCharacters->False],
+       7500.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.665\"\>",
+        ShowStringCharacters->False],
+       1.665011239479326,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"39.0\"\>",
+        ShowStringCharacters->False],
+       39.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"9.1\"\>",
+        ShowStringCharacters->False],
+       9.1,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"7378.38\"\>",
+        ShowStringCharacters->False],
+       7378.378378378378,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.016\"\>",
+        ShowStringCharacters->False],
+       0.01638943559587654,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"62.0\"\>",
+        ShowStringCharacters->False],
+       62.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"9731.59\"\>",
+        ShowStringCharacters->False],
+       9731.5850366371,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"10.0\"\>",
+        ShowStringCharacters->False],
+       10.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"10000.00\"\>",
+        ShowStringCharacters->False],
+       10000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2.758\"\>",
+        ShowStringCharacters->False],
+       2.758183403344696,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"10.0\"\>",
+        ShowStringCharacters->False],
+       10.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"360.0\"\>",
+        ShowStringCharacters->False],
+       360.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"9729.73\"\>",
+        ShowStringCharacters->False],
+       9729.72972972973,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.019\"\>",
+        ShowStringCharacters->False],
+       -0.01906479674569771,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"15.0\"\>",
+        ShowStringCharacters->False],
+       15.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2354.42\"\>",
+        ShowStringCharacters->False],
+       2354.415734670266,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2.4\"\>",
+        ShowStringCharacters->False],
+       2.4,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2400.00\"\>",
+        ShowStringCharacters->False],
+       2400.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.936\"\>",
+        ShowStringCharacters->False],
+       1.936117936117944,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3.6\"\>",
+        ShowStringCharacters->False],
+       3.6,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6.8\"\>",
+        ShowStringCharacters->False],
+       6.8,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2353.85\"\>",
+        ShowStringCharacters->False],
+       2353.846153846154,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.024\"\>",
+        ShowStringCharacters->False],
+       -0.024192024192017977`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"130.0\"\>",
+        ShowStringCharacters->False],
+       130.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"20404.94\"\>",
+        ShowStringCharacters->False],
+       20404.936367142305`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"20.0\"\>",
+        ShowStringCharacters->False],
+       20.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"20000.00\"\>",
+        ShowStringCharacters->False],
+       20000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-1.985\"\>",
+        ShowStringCharacters->False],
+       -1.98450198450198,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"18.0\"\>",
+        ShowStringCharacters->False],
+       18.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2.4\"\>",
+        ShowStringCharacters->False],
+       2.4,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"20400.00\"\>",
+        ShowStringCharacters->False],
+       20400.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Series\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.024\"\>",
+        ShowStringCharacters->False],
+       -0.024192024192019462`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"150.0\"\>",
+        ShowStringCharacters->False],
+       150.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"23544.16\"\>",
+        ShowStringCharacters->False],
+       23544.15734670266,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"24.0\"\>",
+        ShowStringCharacters->False],
+       24.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"24000.00\"\>",
+        ShowStringCharacters->False],
+       24000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.936\"\>",
+        ShowStringCharacters->False],
+       1.936117936117936,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"36.0\"\>",
+        ShowStringCharacters->False],
+       36.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"68.0\"\>",
+        ShowStringCharacters->False],
+       68.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"23538.46\"\>",
+        ShowStringCharacters->False],
+       23538.46153846154,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.024\"\>",
+        ShowStringCharacters->False],
+       -0.02419202419202184,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"13.0\"\>",
+        ShowStringCharacters->False],
+       13.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2040.49\"\>",
+        ShowStringCharacters->False],
+       2040.4936367142307`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2.0\"\>",
+        ShowStringCharacters->False],
+       2.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2000.00\"\>",
+        ShowStringCharacters->False],
+       2000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-1.985\"\>",
+        ShowStringCharacters->False],
+       -1.9845019845019864`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.8\"\>",
+        ShowStringCharacters->False],
+       1.8,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.2\"\>",
+        ShowStringCharacters->False],
+       0.24,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2040.00\"\>",
+        ShowStringCharacters->False],
+       2040.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Series\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.024\"\>",
+        ShowStringCharacters->False],
+       -0.024192024192026148`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"27.0\"\>",
+        ShowStringCharacters->False],
+       27.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4237.95\"\>",
+        ShowStringCharacters->False],
+       4237.948322406479,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.3\"\>",
+        ShowStringCharacters->False],
+       4.3,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4300.00\"\>",
+        ShowStringCharacters->False],
+       4300.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.464\"\>",
+        ShowStringCharacters->False],
+       1.4641914641914677`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"43.0\"\>",
+        ShowStringCharacters->False],
+       43.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.7\"\>",
+        ShowStringCharacters->False],
+       4.7,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4236.90\"\>",
+        ShowStringCharacters->False],
+       4236.897274633124,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.025\"\>",
+        ShowStringCharacters->False],
+       -0.024800863375282183`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"30.0\"\>",
+        ShowStringCharacters->False],
+       30.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4708.83\"\>",
+        ShowStringCharacters->False],
+       4708.831469340532,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.7\"\>",
+        ShowStringCharacters->False],
+       4.7,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4700.00\"\>",
+        ShowStringCharacters->False],
+       4700.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.188\"\>",
+        ShowStringCharacters->False],
+       -0.18755118755117986`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.0\"\>",
+        ShowStringCharacters->False],
+       0.01,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.7\"\>",
+        ShowStringCharacters->False],
+       4.7,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4710.00\"\>",
+        ShowStringCharacters->False],
+       4710.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Series\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.025\"\>",
+        ShowStringCharacters->False],
+       0.02481572481573252,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"22.0\"\>",
+        ShowStringCharacters->False],
+       22.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3453.14\"\>",
+        ShowStringCharacters->False],
+       3453.1430775163903`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3.6\"\>",
+        ShowStringCharacters->False],
+       3.6,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3600.00\"\>",
+        ShowStringCharacters->False],
+       3600.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.253\"\>",
+        ShowStringCharacters->False],
+       4.252847889211523,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"13.0\"\>",
+        ShowStringCharacters->False],
+       13.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.7\"\>",
+        ShowStringCharacters->False],
+       4.7,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3451.98\"\>",
+        ShowStringCharacters->False],
+       3451.9774011299437`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.034\"\>",
+        ShowStringCharacters->False],
+       -0.033756967501185606`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"39.0\"\>",
+        ShowStringCharacters->False],
+       39.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6121.48\"\>",
+        ShowStringCharacters->False],
+       6121.480910142692,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6.2\"\>",
+        ShowStringCharacters->False],
+       6.2,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6200.00\"\>",
+        ShowStringCharacters->False],
+       6200.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.283\"\>",
+        ShowStringCharacters->False],
+       1.2826812826812846`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"470.0\"\>",
+        ShowStringCharacters->False],
+       470.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6.2\"\>",
+        ShowStringCharacters->False],
+       6.2,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6119.28\"\>",
+        ShowStringCharacters->False],
+       6119.277614447711,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.036\"\>",
+        ShowStringCharacters->False],
+       -0.03599285413648813,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"33.0\"\>",
+        ShowStringCharacters->False],
+       33.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5179.71\"\>",
+        ShowStringCharacters->False],
+       5179.714616274586,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5.1\"\>",
+        ShowStringCharacters->False],
+       5.1000000000000005`,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5100.00\"\>",
+        ShowStringCharacters->False],
+       5100.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-1.539\"\>",
+        ShowStringCharacters->False],
+       -1.5389769935224542`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5.1\"\>",
+        ShowStringCharacters->False],
+       5.1000000000000005`,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.1\"\>",
+        ShowStringCharacters->False],
+       0.082,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5182.00\"\>",
+        ShowStringCharacters->False],
+       5182.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Series\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.044\"\>",
+        ShowStringCharacters->False],
+       0.044121807758165044`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"51.0\"\>",
+        ShowStringCharacters->False],
+       51.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"8005.01\"\>",
+        ShowStringCharacters->False],
+       8005.013497878905,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"8.2\"\>",
+        ShowStringCharacters->False],
+       8.2,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"8200.00\"\>",
+        ShowStringCharacters->False],
+       8200.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2.436\"\>",
+        ShowStringCharacters->False],
+       2.4358047887459664`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"330.0\"\>",
+        ShowStringCharacters->False],
+       330.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"8.2\"\>",
+        ShowStringCharacters->False],
+       8.2,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"8001.18\"\>",
+        ShowStringCharacters->False],
+       8001.182732111177,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.048\"\>",
+        ShowStringCharacters->False],
+       -0.04785458224077782,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"110.0\"\>",
+        ShowStringCharacters->False],
+       110.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"17265.72\"\>",
+        ShowStringCharacters->False],
+       17265.715387581953`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"18.0\"\>",
+        ShowStringCharacters->False],
+       18.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"18000.00\"\>",
+        ShowStringCharacters->False],
+       18000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.253\"\>",
+        ShowStringCharacters->False],
+       4.252847889211515,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"18.0\"\>",
+        ShowStringCharacters->False],
+       18.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"430.0\"\>",
+        ShowStringCharacters->False],
+       430.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"17276.79\"\>",
+        ShowStringCharacters->False],
+       17276.785714285714`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.064\"\>",
+        ShowStringCharacters->False],
+       0.06411739366283534,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"11.0\"\>",
+        ShowStringCharacters->False],
+       11.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1726.57\"\>",
+        ShowStringCharacters->False],
+       1726.5715387581952`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.8\"\>",
+        ShowStringCharacters->False],
+       1.8,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1800.00\"\>",
+        ShowStringCharacters->False],
+       1800.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.253\"\>",
+        ShowStringCharacters->False],
+       4.252847889211523,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.8\"\>",
+        ShowStringCharacters->False],
+       1.8,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"43.0\"\>",
+        ShowStringCharacters->False],
+       43.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1727.68\"\>",
+        ShowStringCharacters->False],
+       1727.6785714285713`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.064\"\>",
+        ShowStringCharacters->False],
+       0.0641173936628406,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"120.0\"\>",
+        ShowStringCharacters->False],
+       120.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"18835.33\"\>",
+        ShowStringCharacters->False],
+       18835.325877362127`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"18.0\"\>",
+        ShowStringCharacters->False],
+       18.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"18000.00\"\>",
+        ShowStringCharacters->False],
+       18000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-4.435\"\>",
+        ShowStringCharacters->False],
+       -4.434889434889428,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"18.0\"\>",
+        ShowStringCharacters->False],
+       18.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.8\"\>",
+        ShowStringCharacters->False],
+       0.8200000000000001,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"18820.00\"\>",
+        ShowStringCharacters->False],
+       18820.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Series\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.081\"\>",
+        ShowStringCharacters->False],
+       -0.08136773136772367,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12.0\"\>",
+        ShowStringCharacters->False],
+       12.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1883.53\"\>",
+        ShowStringCharacters->False],
+       1883.532587736213,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.8\"\>",
+        ShowStringCharacters->False],
+       1.8,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1800.00\"\>",
+        ShowStringCharacters->False],
+       1800.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-4.435\"\>",
+        ShowStringCharacters->False],
+       -4.4348894348894365`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.8\"\>",
+        ShowStringCharacters->False],
+       1.8,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.1\"\>",
+        ShowStringCharacters->False],
+       0.082,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1882.00\"\>",
+        ShowStringCharacters->False],
+       1882.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Series\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.081\"\>",
+        ShowStringCharacters->False],
+       -0.08136773136773331,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"20.0\"\>",
+        ShowStringCharacters->False],
+       20.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3139.22\"\>",
+        ShowStringCharacters->False],
+       3139.220979560355,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3.0\"\>",
+        ShowStringCharacters->False],
+       3.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3000.00\"\>",
+        ShowStringCharacters->False],
+       3000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-4.435\"\>",
+        ShowStringCharacters->False],
+       -4.4348894348894365`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"16.0\"\>",
+        ShowStringCharacters->False],
+       16.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3.9\"\>",
+        ShowStringCharacters->False],
+       3.9,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3135.68\"\>",
+        ShowStringCharacters->False],
+       3135.678391959799,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.113\"\>",
+        ShowStringCharacters->False],
+       -0.1128492585779108,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"56.0\"\>",
+        ShowStringCharacters->False],
+       56.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"8789.82\"\>",
+        ShowStringCharacters->False],
+       8789.818742768994,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"9.1\"\>",
+        ShowStringCharacters->False],
+       9.1,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"9100.00\"\>",
+        ShowStringCharacters->False],
+       9100.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3.529\"\>",
+        ShowStringCharacters->False],
+       3.528869778869777,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12.0\"\>",
+        ShowStringCharacters->False],
+       12.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"33.0\"\>",
+        ShowStringCharacters->False],
+       33.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"8800.00\"\>",
+        ShowStringCharacters->False],
+       8800.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.116\"\>",
+        ShowStringCharacters->False],
+       0.11583011583011388`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"18.0\"\>",
+        ShowStringCharacters->False],
+       18.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2825.30\"\>",
+        ShowStringCharacters->False],
+       2825.2988816043194`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2.7\"\>",
+        ShowStringCharacters->False],
+       2.7,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2700.00\"\>",
+        ShowStringCharacters->False],
+       2700.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-4.435\"\>",
+        ShowStringCharacters->False],
+       -4.4348894348894365`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.3\"\>",
+        ShowStringCharacters->False],
+       4.3,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"8.2\"\>",
+        ShowStringCharacters->False],
+       8.2,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2820.80\"\>",
+        ShowStringCharacters->False],
+       2820.8,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"-0.159\"\>",
+        ShowStringCharacters->False],
+       -0.15923559923559474`,
+       AutoDelete->True],
+      NumberForm[#, {6, 3}]& ]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{
+    "Columns" -> {
+      Right, Right, Right, Right, Right, Right, Right, Right, Center, Right}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       RGBColor[0.87, 0.94, 1], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{2}}, "Rows" -> {{1}}}],
+  "Grid"]], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.973150325286111*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"2db66ec6-9a1e-46d1-adc8-4850f7d5fb32"],
+
+Cell[BoxData["\<\"\\n\\nTop 10 Best Single Resistor Matches:\\n\"\>"], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.973150325296111*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"d691f94b-47e0-4f56-8378-bbcb5d092435"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"R1 (k\[CapitalOmega])\"\>", "\<\"R2 Target (\[CapitalOmega])\"\>", \
+"\<\"R2 Single (k\[CapitalOmega])\"\>", "\<\"R2 Actual \
+(\[CapitalOmega])\"\>", "\<\"Error\"\>"},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"30.0\"\>",
+        ShowStringCharacters->False],
+       30.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4708.83\"\>",
+        ShowStringCharacters->False],
+       4708.831469340532,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.7\"\>",
+        ShowStringCharacters->False],
+       4.7,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4700.00\"\>",
+        ShowStringCharacters->False],
+       4700.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox[
+         "\"-0.188\"", ShowStringCharacters -> False], -0.18755118755117986`, 
+         AutoDelete -> True], NumberForm[#, {5, 3}]& ], "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"43.0\"\>",
+        ShowStringCharacters->False],
+       43.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6749.33\"\>",
+        ShowStringCharacters->False],
+       6749.325106054763,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6.8\"\>",
+        ShowStringCharacters->False],
+       6.8,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6800.00\"\>",
+        ShowStringCharacters->False],
+       6800.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.751\"", ShowStringCharacters -> False], 
+         0.7508142391863337, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"36.0\"\>",
+        ShowStringCharacters->False],
+       36.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5650.60\"\>",
+        ShowStringCharacters->False],
+       5650.597763208639,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5.6\"\>",
+        ShowStringCharacters->False],
+       5.6000000000000005`,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5600.00\"\>",
+        ShowStringCharacters->False],
+       5600.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox[
+         "\"-0.895\"", ShowStringCharacters -> False], -0.8954408954408974, 
+         AutoDelete -> True], NumberForm[#, {5, 3}]& ], "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"82.0\"\>",
+        ShowStringCharacters->False],
+       82.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12870.81\"\>",
+        ShowStringCharacters->False],
+       12870.806016197455`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"13.0\"\>",
+        ShowStringCharacters->False],
+       13.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"13000.00\"\>",
+        ShowStringCharacters->False],
+       13000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"1.004\"", ShowStringCharacters -> False], 
+         1.003775394019291, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"39.0\"\>",
+        ShowStringCharacters->False],
+       39.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6121.48\"\>",
+        ShowStringCharacters->False],
+       6121.480910142692,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6.2\"\>",
+        ShowStringCharacters->False],
+       6.2,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6200.00\"\>",
+        ShowStringCharacters->False],
+       6200.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"1.283\"", ShowStringCharacters -> False], 
+         1.2826812826812846`, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"27.0\"\>",
+        ShowStringCharacters->False],
+       27.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4237.95\"\>",
+        ShowStringCharacters->False],
+       4237.948322406479,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4.3\"\>",
+        ShowStringCharacters->False],
+       4.3,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"4300.00\"\>",
+        ShowStringCharacters->False],
+       4300.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"1.464\"", ShowStringCharacters -> False], 
+         1.4641914641914677`, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"33.0\"\>",
+        ShowStringCharacters->False],
+       33.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5179.71\"\>",
+        ShowStringCharacters->False],
+       5179.714616274586,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5.1\"\>",
+        ShowStringCharacters->False],
+       5.1000000000000005`,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5100.00\"\>",
+        ShowStringCharacters->False],
+       5100.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox[
+         "\"-1.539\"", ShowStringCharacters -> False], -1.5389769935224542`, 
+         AutoDelete -> True], NumberForm[#, {5, 3}]& ], "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"47.0\"\>",
+        ShowStringCharacters->False],
+       47.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"7377.17\"\>",
+        ShowStringCharacters->False],
+       7377.169301966834,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"7.5\"\>",
+        ShowStringCharacters->False],
+       7.5,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"7500.00\"\>",
+        ShowStringCharacters->False],
+       7500.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"1.665\"", ShowStringCharacters -> False], 
+         1.665011239479326, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"10.0\"\>",
+        ShowStringCharacters->False],
+       10.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1569.61\"\>",
+        ShowStringCharacters->False],
+       1569.6104897801774`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1.6\"\>",
+        ShowStringCharacters->False],
+       1.6,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1600.00\"\>",
+        ShowStringCharacters->False],
+       1600.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"1.936\"", ShowStringCharacters -> False], 
+         1.936117936117934, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"75.0\"\>",
+        ShowStringCharacters->False],
+       75.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"11772.08\"\>",
+        ShowStringCharacters->False],
+       11772.07867335133,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12.0\"\>",
+        ShowStringCharacters->False],
+       12.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12000.00\"\>",
+        ShowStringCharacters->False],
+       12000.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"1.936\"", ShowStringCharacters -> False], 
+         1.936117936117936, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Center}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       RGBColor[0.88, 1, 0.88], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{2}}, "Rows" -> {{1}}}],
+  "Grid"]], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.973150325308079*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"1e1f51e3-0aaf-457d-8bbb-5a389245e4be"],
+
+Cell[BoxData["\<\"\\n\\nTop 10 Best Two-Resistor Combinations:\\n\"\>"], \
+"Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.9731503253140793`*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"03d8d7ff-00bb-499c-b7e6-eff210aba515"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"R1 (k\[CapitalOmega])\"\>", "\<\"R2 Target (\[CapitalOmega])\"\>", \
+"\<\"R2 Combination\"\>", "\<\"Config\"\>", "\<\"R2 Actual \
+(\[CapitalOmega])\"\>", "\<\"Error\"\>"},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"75.0\"\>",
+        ShowStringCharacters->False],
+       75.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"11772.08\"\>",
+        ShowStringCharacters->False],
+       11772.07867335133,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"12.0\"", ShowStringCharacters -> False], 12., AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" + \"", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"620.0\"", ShowStringCharacters -> False], 620., 
+         AutoDelete -> True], NumberForm[#, {5, 1}]& ], 
+       "\" k\[CapitalOmega]\""},
+      "RowDefault"], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"11772.15\"\>",
+        ShowStringCharacters->False],
+       11772.151898734177`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.001\"", ShowStringCharacters -> False], 
+         0.0006220259384792637, AutoDelete -> True], NumberForm[#, {5, 3}]& ],
+        "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"43.0\"\>",
+        ShowStringCharacters->False],
+       43.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6749.33\"\>",
+        ShowStringCharacters->False],
+       6749.325106054763,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"6.8\"", ShowStringCharacters -> False], 6.8, AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" + \"", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"910.0\"", ShowStringCharacters -> False], 910., 
+         AutoDelete -> True], NumberForm[#, {5, 1}]& ], 
+       "\" k\[CapitalOmega]\""},
+      "RowDefault"], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"6749.56\"\>",
+        ShowStringCharacters->False],
+       6749.5636998254795`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.004\"", ShowStringCharacters -> False], 
+         0.003535075981192859, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"82.0\"\>",
+        ShowStringCharacters->False],
+       82.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12870.81\"\>",
+        ShowStringCharacters->False],
+       12870.806016197455`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"13.0\"", ShowStringCharacters -> False], 13., AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" + \"", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"1300.0\"", ShowStringCharacters -> False], 1300., 
+         AutoDelete -> True], NumberForm[#, {5, 1}]& ], 
+       "\" k\[CapitalOmega]\""},
+      "RowDefault"], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"12871.29\"\>",
+        ShowStringCharacters->False],
+       12871.287128712871`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.004\"", ShowStringCharacters -> False], 
+         0.0037380138804836757`, AutoDelete -> True], 
+        NumberForm[#, {5, 3}]& ], "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"68.0\"\>",
+        ShowStringCharacters->False],
+       68.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"10673.35\"\>",
+        ShowStringCharacters->False],
+       10673.351330505206`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"11.0\"", ShowStringCharacters -> False], 11., AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" + \"", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"360.0\"", ShowStringCharacters -> False], 360., 
+         AutoDelete -> True], NumberForm[#, {5, 1}]& ], 
+       "\" k\[CapitalOmega]\""},
+      "RowDefault"], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"10673.85\"\>",
+        ShowStringCharacters->False],
+       10673.854447439353`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.005\"", ShowStringCharacters -> False], 
+         0.004713767199898914, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"36.0\"\>",
+        ShowStringCharacters->False],
+       36.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5650.60\"\>",
+        ShowStringCharacters->False],
+       5650.597763208639,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.1\"", ShowStringCharacters -> False], 
+         0.051000000000000004`, AutoDelete -> True], NumberForm[#, {5, 1}]& ],
+        "\" + \"", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"5.6\"", ShowStringCharacters -> False], 
+         5.6000000000000005`, AutoDelete -> True], NumberForm[#, {5, 1}]& ], 
+       "\" k\[CapitalOmega]\""},
+      "RowDefault"], "\<\"Series\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"5651.00\"\>",
+        ShowStringCharacters->False],
+       5651.,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.007\"", ShowStringCharacters -> False], 
+         0.007118482118480162, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"16.0\"\>",
+        ShowStringCharacters->False],
+       16.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2511.38\"\>",
+        ShowStringCharacters->False],
+       2511.376783648284,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"2.7\"", ShowStringCharacters -> False], 2.7, AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" + \"", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"36.0\"", ShowStringCharacters -> False], 36., AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" k\[CapitalOmega]\""},
+      "RowDefault"], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"2511.63\"\>",
+        ShowStringCharacters->False],
+       2511.6279069767443`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.010\"", ShowStringCharacters -> False], 
+         0.00999942860408118, AutoDelete -> True], NumberForm[#, {5, 3}]& ], 
+       "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"100.0\"\>",
+        ShowStringCharacters->False],
+       100.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"15696.10\"\>",
+        ShowStringCharacters->False],
+       15696.104897801773`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"16.0\"", ShowStringCharacters -> False], 16., AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" + \"", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"820.0\"", ShowStringCharacters -> False], 820., 
+         AutoDelete -> True], NumberForm[#, {5, 1}]& ], 
+       "\" k\[CapitalOmega]\""},
+      "RowDefault"], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"15693.78\"\>",
+        ShowStringCharacters->False],
+       15693.77990430622,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox[
+         "\"-0.015\"", ShowStringCharacters -> False], -0.014812550697711828`,
+          AutoDelete -> True], NumberForm[#, {5, 3}]& ], "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"10.0\"\>",
+        ShowStringCharacters->False],
+       10.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1569.61\"\>",
+        ShowStringCharacters->False],
+       1569.6104897801774`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"1.6\"", ShowStringCharacters -> False], 1.6, AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" + \"", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"82.0\"", ShowStringCharacters -> False], 82., AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" k\[CapitalOmega]\""},
+      "RowDefault"], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"1569.38\"\>",
+        ShowStringCharacters->False],
+       1569.377990430622,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox[
+         "\"-0.015\"", ShowStringCharacters -> False], -0.01481255069771762, 
+         AutoDelete -> True], NumberForm[#, {5, 3}]& ], "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"91.0\"\>",
+        ShowStringCharacters->False],
+       91.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"14283.46\"\>",
+        ShowStringCharacters->False],
+       14283.455456999614`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"15.0\"", ShowStringCharacters -> False], 15., AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" + \"", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"300.0\"", ShowStringCharacters -> False], 300., 
+         AutoDelete -> True], NumberForm[#, {5, 1}]& ], 
+       "\" k\[CapitalOmega]\""},
+      "RowDefault"], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"14285.71\"\>",
+        ShowStringCharacters->False],
+       14285.714285714286`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.016\"", ShowStringCharacters -> False], 
+         0.015814301528590518`, AutoDelete -> True], NumberForm[#, {5, 3}]& ],
+        "\" %\""},
+      "RowDefault"]},
+    {
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"24.0\"\>",
+        ShowStringCharacters->False],
+       24.,
+       AutoDelete->True],
+      NumberForm[#, {6, 1}]& ], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3767.07\"\>",
+        ShowStringCharacters->False],
+       3767.065175472426,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"110.0\"", ShowStringCharacters -> False], 110., 
+         AutoDelete -> True], NumberForm[#, {5, 1}]& ], "\" + \"", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"3.9\"", ShowStringCharacters -> False], 3.9, AutoDelete -> 
+         True], NumberForm[#, {5, 1}]& ], "\" k\[CapitalOmega]\""},
+      "RowDefault"], "\<\"Parallel\"\>", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"3766.46\"\>",
+        ShowStringCharacters->False],
+       3766.4618086040387`,
+       AutoDelete->True],
+      NumberForm[#, {8, 2}]& ], 
+     TemplateBox[{
+       TagBox[
+        InterpretationBox[
+         StyleBox[
+         "\"-0.016\"", ShowStringCharacters -> False], -0.016016894857984923`,
+          AutoDelete -> True], NumberForm[#, {5, 3}]& ], "\" %\""},
+      "RowDefault"]}
+   },
+   AutoDelete->False,
+   GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Center}}},
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       RGBColor[1, 1, 0.85], None}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{2}}, "Rows" -> {{1}}}],
+  "Grid"]], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.9731503253270783`*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"3ecd2030-356d-412c-9bea-0c3e8d6d64ea"],
+
+Cell[BoxData[
+ TemplateBox[{
+   GraphicsBox[{{}, 
+     InterpretationBox[{
+       TagBox[{{
+          TagBox[{
+            Directive[
+             PointSize[0.011000000000000001`], 
+             RGBColor[0.368417, 0.506779, 0.709798], 
+             AbsoluteThickness[2]], 
+            GeometricTransformationBox[
+             InsetBox[
+              BoxData[
+               FormBox[
+                StyleBox[
+                 GraphicsBox[{
+                   EdgeForm[], 
+                   DiskBox[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                 GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    PointSize[0.011000000000000001`], 
+                    RGBColor[0.368417, 0.506779, 0.709798], 
+                    AbsoluteThickness[2]]}, StripOnInput -> False], 
+                TraditionalForm]], {0., 0.}, Automatic, 
+              Offset[10]], CompressedData["
+1:eJxTTMoPSmVmYGCQBWJGIGZigIIDQQ5lprxnw379swfzG1wd3JaGTl3N9gLK
+D3GIqJp7soz/A4TPEOiQNE///85qDgcI38mhKFd3VfHyN/shfAOH6ucflgfv
+FTwA4Uc6dCKbz6DikIvMPxDm0CJ09jmDoAjUPAsHpa0KIgrWPBB+g7vDn8kB
+lx8t/gXV7+9g9Ohs6SEBNqh6PYdZyOY5JDhMb1dRbz3wH+KeA0mo/mPQctiC
+LM9g7aDdF8MekvsdKm/nIHsnN2Ut4wmovJnDAak5fa+YBKHucXbwf81y/k7r
+F2j4ODgwz2YPXzb/B0R9g6eD1dUZFu01zFD10Q7bkfUzqKGaxxDnUIASXhoO
+VSh8EzS+D2r4MBjB5QGxTIeU
+             "]]}, Annotation[#, "Charting`Private`Tag#1"]& ], 
+          TagBox[{
+            Directive[
+             PointSize[0.011000000000000001`], 
+             RGBColor[0.880722, 0.611041, 0.142051], 
+             AbsoluteThickness[2]], 
+            GeometricTransformationBox[
+             InsetBox[
+              BoxData[
+               FormBox[
+                StyleBox[
+                 GraphicsBox[{
+                   EdgeForm[], 
+                   PolygonBox[{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}]}, 
+                  PlotRangePadding -> Scaled[0.15]], 
+                 GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    PointSize[0.011000000000000001`], 
+                    RGBColor[0.880722, 0.611041, 0.142051], 
+                    AbsoluteThickness[2]]}, StripOnInput -> False], 
+                TraditionalForm]], {0., 0.}, Automatic, 
+              Offset[10]], CompressedData["
+1:eJxTTMoPSmVmYGCQBWJGIGZigIIDQQ7f8gU73iW62IP5Da4OUlN9yqd/zYHy
+Qxx4NM681pufB+EzBDqwbMiz3+dXDOU7OZxRC/vnolEL5Rs4fMxZNW1KVQuU
+H+lw0q7zGVdY334IX8XhijcS/0CYg3Vs/fn5hhOg6i0cQh6mzNudNgEi3+Du
+MDWjMz3lBEze32FukMytHa2ToebpOfTYv3I6fXQGhO+Q4GDhiMQ/kOTw1BmJ
+z6DlsN8DmW/tcJut4Ehq6kwo386hIJJLyjtzJtQ+Mwc91jv3pnsshLrH2UHo
+yvljy3MXQfkODhLGO42Upi+Dhpeng4VRQnBqwwqofLRD169HMf8zN0DNU3Ng
+/YPMj3N4P0GHseXKFqj9Gg7LJiPzTRxsA34kbXi8B8r3cXhyM/E+1/K9UP1G
+DoZbO1mvJh7ZDwAIBY9U
+             "]]}, Annotation[#, "Charting`Private`Tag#2"]& ]}}, {
+        "WolframDynamicHighlight", <|
+         "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>}], 
+       DynamicBox[
+        (Charting`HighlightActionBox["DynamicHighlight", {}, 
+         Slot["HighlightElements"], 
+         Slot["LayoutOptions"], 
+         Slot["Meta"], 
+         Charting`HighlightActionFunction["DynamicHighlight", {{
+            Annotation[{
+              Directive[
+               PointSize[0.011000000000000001`], 
+               RGBColor[0.368417, 0.506779, 0.709798], 
+               AbsoluteThickness[2]], 
+              GeometricTransformation[
+               Inset[
+                Style[
+                 Graphics[{
+                   EdgeForm[], 
+                   Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+                 GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    PointSize[0.011000000000000001`], 
+                    RGBColor[0.368417, 0.506779, 0.709798], 
+                    AbsoluteThickness[2]]}], {0., 0.}, Automatic, 
+                Offset[10]], CompressedData["
+1:eJxTTMoPSmVmYGCQBWJGIGZigIIDQQ5lprxnw379swfzG1wd3JaGTl3N9gLK
+D3GIqJp7soz/A4TPEOiQNE///85qDgcI38mhKFd3VfHyN/shfAOH6ucflgfv
+FTwA4Uc6dCKbz6DikIvMPxDm0CJ09jmDoAjUPAsHpa0KIgrWPBB+g7vDn8kB
+lx8t/gXV7+9g9Ohs6SEBNqh6PYdZyOY5JDhMb1dRbz3wH+KeA0mo/mPQctiC
+LM9g7aDdF8MekvsdKm/nIHsnN2Ut4wmovJnDAak5fa+YBKHucXbwf81y/k7r
+F2j4ODgwz2YPXzb/B0R9g6eD1dUZFu01zFD10Q7bkfUzqKGaxxDnUIASXhoO
+VSh8EzS+D2r4MBjB5QGxTIeU
+               "]]}, "Charting`Private`Tag#1"], 
+            Annotation[{
+              Directive[
+               PointSize[0.011000000000000001`], 
+               RGBColor[0.880722, 0.611041, 0.142051], 
+               AbsoluteThickness[2]], 
+              GeometricTransformation[
+               Inset[
+                Style[
+                 Graphics[{
+                   EdgeForm[], 
+                   Polygon[{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}]}, 
+                  PlotRangePadding -> Scaled[0.15]], 
+                 GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                    PointSize[0.011000000000000001`], 
+                    RGBColor[0.880722, 0.611041, 0.142051], 
+                    AbsoluteThickness[2]]}], {0., 0.}, Automatic, 
+                Offset[10]], CompressedData["
+1:eJxTTMoPSmVmYGCQBWJGIGZigIIDQQ7f8gU73iW62IP5Da4OUlN9yqd/zYHy
+Qxx4NM681pufB+EzBDqwbMiz3+dXDOU7OZxRC/vnolEL5Rs4fMxZNW1KVQuU
+H+lw0q7zGVdY334IX8XhijcS/0CYg3Vs/fn5hhOg6i0cQh6mzNudNgEi3+Du
+MDWjMz3lBEze32FukMytHa2ToebpOfTYv3I6fXQGhO+Q4GDhiMQ/kOTw1BmJ
+z6DlsN8DmW/tcJut4Ehq6kwo386hIJJLyjtzJtQ+Mwc91jv3pnsshLrH2UHo
+yvljy3MXQfkODhLGO42Upi+Dhpeng4VRQnBqwwqofLRD169HMf8zN0DNU3Ng
+/YPMj3N4P0GHseXKFqj9Gg7LJiPzTRxsA34kbXi8B8r3cXhyM/E+1/K9UP1G
+DoZbO1mvJh7ZDwAIBY9U
+               "]]}, "Charting`Private`Tag#2"]}}, <|
+          "HighlightElements" -> <|
+            "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+           "LayoutOptions" -> <|
+            "PlotRange" -> {{7.08333333333335, 150.}, {-4.434889434889437, 
+              5.016605016605016}}, 
+             "Frame" -> {{False, False}, {False, False}}, 
+             "AxesOrigin" -> {7.08333333333335, 0}, 
+             "ImageSize" -> {576, 576/GoldenRatio}, "Axes" -> {True, True}, 
+             "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+             "DefaultStyle" -> {
+               Directive[
+                PointSize[0.011000000000000001`], 
+                RGBColor[0.880722, 0.611041, 0.142051], 
+                AbsoluteThickness[2]], 
+               Directive[
+                PointSize[0.011000000000000001`], 
+                RGBColor[0.368417, 0.506779, 0.709798], 
+                AbsoluteThickness[2]]}, 
+             "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                 Identity[
+                  Part[#, 1]], 
+                 Identity[
+                  Part[#, 2]]}& ), 
+               "ScalingFunctions" -> {{Identity, Identity}, {
+                 Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+             False|>, 
+           "Meta" -> <|
+            "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+             "Function" -> ListPlot, "GroupHighlight" -> False|>|>]]& )[<|
+         "HighlightElements" -> <|
+           "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+          "LayoutOptions" -> <|
+           "PlotRange" -> {{7.08333333333335, 150.}, {-4.434889434889437, 
+             5.016605016605016}}, "Frame" -> {{False, False}, {False, False}},
+             "AxesOrigin" -> {7.08333333333335, 0}, 
+            "ImageSize" -> {576, 576/GoldenRatio}, "Axes" -> {True, True}, 
+            "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+            "DefaultStyle" -> {
+              Directive[
+               PointSize[0.011000000000000001`], 
+               RGBColor[0.880722, 0.611041, 0.142051], 
+               AbsoluteThickness[2]], 
+              Directive[
+               PointSize[0.011000000000000001`], 
+               RGBColor[0.368417, 0.506779, 0.709798], 
+               AbsoluteThickness[2]]}, 
+            "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                Identity[
+                 Part[#, 1]], 
+                Identity[
+                 Part[#, 2]]}& ), 
+              "ScalingFunctions" -> {{Identity, Identity}, {
+                Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+            False|>, 
+          "Meta" -> <|
+           "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+            ListPlot, "GroupHighlight" -> False|>|>]]}, 
+      Annotation[{{
+         Annotation[{
+           Directive[
+            PointSize[0.011000000000000001`], 
+            RGBColor[0.368417, 0.506779, 0.709798], 
+            AbsoluteThickness[2]], 
+           GeometricTransformation[
+            Inset[
+             Style[
+              Graphics[{
+                EdgeForm[], 
+                Disk[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], 
+              GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                  PointSize[0.011000000000000001`], 
+                  RGBColor[0.368417, 0.506779, 0.709798], 
+                  AbsoluteThickness[2]]}], {0., 0.}, Automatic, 
+             Offset[10]], CompressedData["
+1:eJxTTMoPSmVmYGCQBWJGIGZigIIDQQ5lprxnw379swfzG1wd3JaGTl3N9gLK
+D3GIqJp7soz/A4TPEOiQNE///85qDgcI38mhKFd3VfHyN/shfAOH6ucflgfv
+FTwA4Uc6dCKbz6DikIvMPxDm0CJ09jmDoAjUPAsHpa0KIgrWPBB+g7vDn8kB
+lx8t/gXV7+9g9Ohs6SEBNqh6PYdZyOY5JDhMb1dRbz3wH+KeA0mo/mPQctiC
+LM9g7aDdF8MekvsdKm/nIHsnN2Ut4wmovJnDAak5fa+YBKHucXbwf81y/k7r
+F2j4ODgwz2YPXzb/B0R9g6eD1dUZFu01zFD10Q7bkfUzqKGaxxDnUIASXhoO
+VSh8EzS+D2r4MBjB5QGxTIeU
+            "]]}, "Charting`Private`Tag#1"], 
+         Annotation[{
+           Directive[
+            PointSize[0.011000000000000001`], 
+            RGBColor[0.880722, 0.611041, 0.142051], 
+            AbsoluteThickness[2]], 
+           GeometricTransformation[
+            Inset[
+             Style[
+              Graphics[{
+                EdgeForm[], 
+                Polygon[{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}]}, 
+               PlotRangePadding -> Scaled[0.15]], 
+              GraphicsBoxOptions -> {DefaultBaseStyle -> Directive[
+                  PointSize[0.011000000000000001`], 
+                  RGBColor[0.880722, 0.611041, 0.142051], 
+                  AbsoluteThickness[2]]}], {0., 0.}, Automatic, 
+             Offset[10]], CompressedData["
+1:eJxTTMoPSmVmYGCQBWJGIGZigIIDQQ7f8gU73iW62IP5Da4OUlN9yqd/zYHy
+Qxx4NM681pufB+EzBDqwbMiz3+dXDOU7OZxRC/vnolEL5Rs4fMxZNW1KVQuU
+H+lw0q7zGVdY334IX8XhijcS/0CYg3Vs/fn5hhOg6i0cQh6mzNudNgEi3+Du
+MDWjMz3lBEze32FukMytHa2ToebpOfTYv3I6fXQGhO+Q4GDhiMQ/kOTw1BmJ
+z6DlsN8DmW/tcJut4Ehq6kwo386hIJJLyjtzJtQ+Mwc91jv3pnsshLrH2UHo
+yvljy3MXQfkODhLGO42Upi+Dhpeng4VRQnBqwwqofLRD169HMf8zN0DNU3Ng
+/YPMj3N4P0GHseXKFqj9Gg7LJiPzTRxsA34kbXi8B8r3cXhyM/E+1/K9UP1G
+DoZbO1mvJh7ZDwAIBY9U
+            "]]}, "Charting`Private`Tag#2"]}}, <|
+       "HighlightElements" -> <|
+         "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+        "LayoutOptions" -> <|
+         "PlotRange" -> {{7.08333333333335, 150.}, {-4.434889434889437, 
+           5.016605016605016}}, "Frame" -> {{False, False}, {False, False}}, 
+          "AxesOrigin" -> {7.08333333333335, 0}, 
+          "ImageSize" -> {576, 576/GoldenRatio}, "Axes" -> {True, True}, 
+          "LabelStyle" -> {}, "AspectRatio" -> GoldenRatio^(-1), 
+          "DefaultStyle" -> {
+            Directive[
+             PointSize[0.011000000000000001`], 
+             RGBColor[0.880722, 0.611041, 0.142051], 
+             AbsoluteThickness[2]], 
+            Directive[
+             PointSize[0.011000000000000001`], 
+             RGBColor[0.368417, 0.506779, 0.709798], 
+             AbsoluteThickness[2]]}, 
+          "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+              Identity[
+               Part[#, 1]], 
+              Identity[
+               Part[#, 2]]}& ), 
+            "ScalingFunctions" -> {{Identity, Identity}, {
+              Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> False|>,
+         "Meta" -> <|
+         "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+          ListPlot, "GroupHighlight" -> False|>|>, 
+       "DynamicHighlight"]], {{}, {}}}, {
+    DisplayFunction -> Identity, DisplayFunction -> Identity, DisplayFunction -> 
+     Identity, AspectRatio -> NCache[GoldenRatio^(-1), 0.6180339887498948], 
+     Axes -> {True, True}, AxesLabel -> {
+       FormBox[
+        TagBox["\"R1 (k\[CapitalOmega])\"", HoldForm], TraditionalForm], 
+       FormBox[
+        TagBox["\"Error (%)\"", HoldForm], TraditionalForm]}, 
+     AxesOrigin -> {7.08333333333335, 0}, DisplayFunction :> Identity, 
+     Frame -> {{False, False}, {False, False}}, 
+     FrameLabel -> {{None, None}, {None, None}}, 
+     FrameTicks -> {{Automatic, Automatic}, {Automatic, Automatic}}, 
+     GridLines -> {Automatic, Automatic}, GridLinesStyle -> Directive[
+       GrayLevel[0.5, 0.4]], ImageSize -> Large, 
+     Method -> {
+      "AxisPadding" -> Scaled[0.02], "DefaultBoundaryStyle" -> Automatic, 
+       "DefaultGraphicsInteraction" -> {
+        "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+         "Effects" -> {
+          "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+           "Droplines" -> {
+            "freeformCursorMode" -> True, 
+             "placement" -> {"x" -> "All", "y" -> "None"}}}}, 
+       "DefaultMeshStyle" -> AbsolutePointSize[6], "DefaultPlotStyle" -> {
+         Directive[
+          RGBColor[0.368417, 0.506779, 0.709798], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.880722, 0.611041, 0.142051], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.560181, 0.691569, 0.194885], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.922526, 0.385626, 0.209179], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.528488, 0.470624, 0.701351], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.772079, 0.431554, 0.102387], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.363898, 0.618501, 0.782349], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[1, 0.75, 0], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.647624, 0.37816, 0.614037], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.571589, 0.586483, 0.], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.915, 0.3325, 0.2125], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.40082222609352647`, 0.5220066643438841, 0.85], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[
+          0.9728288904374106, 0.621644452187053, 0.07336199581899142], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.736782672705901, 0.358, 0.5030266573755369], 
+          AbsoluteThickness[2]], 
+         Directive[
+          RGBColor[0.28026441037696703`, 0.715, 0.4292089322474965], 
+          AbsoluteThickness[2]]}, "DomainPadding" -> Scaled[0.02], 
+       "PointSizeFunction" -> "SmallPointSize", "RangePadding" -> 
+       Scaled[0.05], "OptimizePlotMarkers" -> True, "IncludeHighlighting" -> 
+       "CurrentPoint", "HighlightStyle" -> Automatic, "OptimizePlotMarkers" -> 
+       True, "CoordinatesToolOptions" -> {"DisplayFunction" -> ({
+           Identity[
+            Part[#, 1]], 
+           Identity[
+            Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+           Identity[
+            Part[#, 1]], 
+           Identity[
+            Part[#, 2]]}& )}}, PlotLabel -> 
+     FormBox["\"Error Comparison: Single Resistor vs Two-Resistor Combo\"", 
+       TraditionalForm], 
+     PlotRange -> {{7.08333333333335, 150.}, {-4.434889434889437, 
+      5.016605016605016}}, PlotRangeClipping -> True, PlotRangePadding -> {{
+        Scaled[0.02], 
+        Scaled[0.02]}, {
+        Scaled[0.05], 
+        Scaled[0.05]}}, Ticks -> {Automatic, Automatic}}], 
+   FormBox[
+    FormBox[
+     TemplateBox[{"\"Single Resistor\"", "\"Two-Resistor Combo\""}, 
+      "PointLegend", DisplayFunction -> (FormBox[
+        StyleBox[
+         StyleBox[
+          PaneBox[
+           TagBox[
+            GridBox[{{
+               TagBox[
+                GridBox[{{
+                   GraphicsBox[{{}, {
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    RGBColor[0.368417, 0.506779, 0.709798], 
+                    AbsoluteThickness[2]], {
+                    InsetBox[
+                    GraphicsBox[{
+                    EdgeForm[], 
+                    DiskBox[{0, 0}]}, {DefaultBaseStyle -> {"Graphics", {
+                    AbsolutePointSize[6]}, 
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    RGBColor[0.368417, 0.506779, 0.709798], 
+                    AbsoluteThickness[2]]}, PlotRangePadding -> 
+                    Scaled[0.15]}], 
+                    NCache[
+                    Scaled[{
+                    Rational[1, 2], 
+                    Rational[1, 2]}], 
+                    Scaled[{0.5, 0.5}]], Automatic, 
+                    Scaled[1]]}}}, AspectRatio -> Full, 
+                    ImageSize -> {12.5, 12.5}, PlotRangePadding -> None, 
+                    ImagePadding -> Automatic, 
+                    BaselinePosition -> (Scaled[0.18000000000000002`] -> 
+                    Baseline)], #}, {
+                   GraphicsBox[{{}, {
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    RGBColor[0.880722, 0.611041, 0.142051], 
+                    AbsoluteThickness[2]], {
+                    InsetBox[
+                    GraphicsBox[{
+                    EdgeForm[], 
+                    PolygonBox[{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}]}, {
+                    DefaultBaseStyle -> {"Graphics", {
+                    AbsolutePointSize[6]}, 
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    RGBColor[0.880722, 0.611041, 0.142051], 
+                    AbsoluteThickness[2]]}, PlotRangePadding -> 
+                    Scaled[0.15]}], 
+                    NCache[
+                    Scaled[{
+                    Rational[1, 2], 
+                    Rational[1, 2]}], 
+                    Scaled[{0.5, 0.5}]], Automatic, 
+                    Scaled[1]]}}}, AspectRatio -> Full, 
+                    ImageSize -> {12.5, 12.5}, PlotRangePadding -> None, 
+                    ImagePadding -> Automatic, 
+                    BaselinePosition -> (Scaled[0.18000000000000002`] -> 
+                    Baseline)], #2}}, 
+                 GridBoxAlignment -> {
+                  "Columns" -> {Center, Left}, "Rows" -> {{Baseline}}}, 
+                 AutoDelete -> False, 
+                 GridBoxDividers -> {
+                  "Columns" -> {{False}}, "Rows" -> {{False}}}, 
+                 GridBoxItemSize -> {"Columns" -> {{All}}, "Rows" -> {{All}}},
+                  GridBoxSpacings -> {
+                  "Columns" -> {{0.5}}, "Rows" -> {{0.8}}}], "Grid"]}}, 
+             GridBoxAlignment -> {"Columns" -> {{Left}}, "Rows" -> {{Top}}}, 
+             AutoDelete -> False, 
+             GridBoxItemSize -> {
+              "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+             GridBoxSpacings -> {"Columns" -> {{1}}, "Rows" -> {{0}}}], 
+            "Grid"], Alignment -> Left, AppearanceElements -> None, 
+           ImageMargins -> {{5, 5}, {5, 5}}, ImageSizeAction -> 
+           "ResizeToFit"], LineIndent -> 0, StripOnInput -> False], {
+         FontFamily -> "Arial"}, Background -> Automatic, StripOnInput -> 
+         False], TraditionalForm]& ), 
+      InterpretationFunction :> (RowBox[{"PointLegend", "[", 
+         RowBox[{
+           RowBox[{"{", 
+             RowBox[{
+               RowBox[{"Directive", "[", 
+                 RowBox[{
+                   RowBox[{"PointSize", "[", "0.011000000000000001`", "]"}], 
+                   ",", 
+                   
+                   TemplateBox[<|
+                    "color" -> RGBColor[0.368417, 0.506779, 0.709798]|>, 
+                    "RGBColorSwatchTemplate"], ",", 
+                   RowBox[{"AbsoluteThickness", "[", "2", "]"}]}], "]"}], ",", 
+               RowBox[{"Directive", "[", 
+                 RowBox[{
+                   RowBox[{"PointSize", "[", "0.011000000000000001`", "]"}], 
+                   ",", 
+                   
+                   TemplateBox[<|
+                    "color" -> RGBColor[0.880722, 0.611041, 0.142051]|>, 
+                    "RGBColorSwatchTemplate"], ",", 
+                   RowBox[{"AbsoluteThickness", "[", "2", "]"}]}], "]"}]}], 
+             "}"}], ",", 
+           RowBox[{"{", 
+             RowBox[{#, ",", #2}], "}"}], ",", 
+           RowBox[{"LegendMarkers", "\[Rule]", 
+             RowBox[{"{", 
+               RowBox[{
+                 RowBox[{"{", 
+                   RowBox[{
+                    GraphicsBox[{
+                    EdgeForm[], 
+                    DiskBox[{0, 0}]}, PlotRangePadding -> Scaled[0.15]], ",", 
+                    RowBox[{"Offset", "[", "10", "]"}]}], "}"}], ",", 
+                 RowBox[{"{", 
+                   RowBox[{
+                    GraphicsBox[{
+                    EdgeForm[], 
+                    PolygonBox[{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}]}, 
+                    PlotRangePadding -> Scaled[0.15]], ",", 
+                    RowBox[{"Offset", "[", "10", "]"}]}], "}"}]}], "}"}]}], 
+           ",", 
+           RowBox[{"Joined", "\[Rule]", 
+             RowBox[{"{", 
+               RowBox[{"False", ",", "False"}], "}"}]}], ",", 
+           RowBox[{"LabelStyle", "\[Rule]", 
+             RowBox[{"{", "}"}]}], ",", 
+           RowBox[{"LegendLayout", "\[Rule]", "\"Column\""}]}], "]"}]& ), 
+      Editable -> True], TraditionalForm], TraditionalForm]},
+  "Legended",
+  DisplayFunction->(GridBox[{{
+      TagBox[
+       ItemBox[
+        PaneBox[
+         TagBox[#, "SkipImageSizeLevel"], Alignment -> {Center, Baseline}, 
+         BaselinePosition -> Baseline], DefaultBaseStyle -> "Labeled"], 
+       "SkipImageSizeLevel"], 
+      ItemBox[#2, DefaultBaseStyle -> "LabeledLabel"]}}, 
+    GridBoxAlignment -> {"Columns" -> {{Center}}, "Rows" -> {{Center}}}, 
+    AutoDelete -> False, GridBoxItemSize -> Automatic, 
+    BaselinePosition -> {1, 1}]& ),
+  Editable->True,
+  InterpretationFunction->(RowBox[{"Legended", "[", 
+     RowBox[{#, ",", 
+       RowBox[{"Placed", "[", 
+         RowBox[{#2, ",", "After"}], "]"}]}], "]"}]& )]], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.9731503254168105`*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"a2bdcb5a-70bd-4580-ad04-67490bff4be6"],
+
+Cell[BoxData["\<\"\\n=== Summary Statistics ===\"\>"], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.9731503254495955`*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"6dcddd56-7fb0-47e0-91fc-6cf7f93e74b2"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Total combinations analyzed: \"\>", "\[InvisibleSpace]", "29"}],
+  SequenceForm["Total combinations analyzed: ", 29],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.9731503254525642`*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"bf641b30-3a80-4857-8d31-0a6ac0951fed"],
+
+Cell[BoxData["\<\"\\nSingle Resistor:\"\>"], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.973150325455596*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"5128d4e2-75b2-4b67-98f3-5b67bdf81655"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"  Best error: \"\>", "\[InvisibleSpace]", 
+   TagBox[
+    InterpretationBox[
+     StyleBox["\<\"-0.188\"\>",
+      ShowStringCharacters->False],
+     -0.18755118755117986`,
+     AutoDelete->True],
+    NumberForm[#, {6, 3}]& ], "\[InvisibleSpace]", "\<\"%\"\>"}],
+  SequenceForm["  Best error: ", 
+   NumberForm[-0.18755118755117986`, {6, 3}], "%"],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.973150325457565*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"81b29f43-39d7-47c0-8451-32f3048e3f69"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"  Mean absolute error: \"\>", "\[InvisibleSpace]", 
+   TagBox[
+    InterpretationBox[
+     StyleBox["\<\"2.679\"\>",
+      ShowStringCharacters->False],
+     2.6793025278866858`,
+     AutoDelete->True],
+    NumberForm[#, {6, 3}]& ], "\[InvisibleSpace]", "\<\"%\"\>"}],
+  SequenceForm["  Mean absolute error: ", 
+   NumberForm[2.6793025278866858`, {6, 3}], "%"],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.973150325460565*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"2bedc2a8-2c3d-41c1-9b1c-6e1b44f757e0"],
+
+Cell[BoxData["\<\"\\nTwo-Resistor Combo:\"\>"], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.9731503254666033`*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"e2385d40-2cd6-4b1e-b886-8e33ac00b715"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"  Best error: \"\>", "\[InvisibleSpace]", 
+   TagBox[
+    InterpretationBox[
+     StyleBox["\<\"0.001\"\>",
+      ShowStringCharacters->False],
+     0.0006220259384792637,
+     AutoDelete->True],
+    NumberForm[#, {6, 3}]& ], "\[InvisibleSpace]", "\<\"%\"\>"}],
+  SequenceForm["  Best error: ", 
+   NumberForm[0.0006220259384792637, {6, 3}], "%"],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.973150325469566*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"f447f5b3-d2c6-49c0-9680-716d83d76dca"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"  Mean absolute error: \"\>", "\[InvisibleSpace]", 
+   TagBox[
+    InterpretationBox[
+     StyleBox["\<\"0.038\"\>",
+      ShowStringCharacters->False],
+     0.038401153246436705`,
+     AutoDelete->True],
+    NumberForm[#, {6, 3}]& ], "\[InvisibleSpace]", "\<\"%\"\>"}],
+  SequenceForm["  Mean absolute error: ", 
+   NumberForm[0.038401153246436705`, {6, 3}], "%"],
+  Editable->False]], "Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.9731503254725647`*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"372a1dac-0215-42c4-9fef-51ce7add394d"],
+
+Cell[BoxData["\<\"\\nResults exported to resistor_comparison.csv\"\>"], \
+"Print",
+ CellChangeTimes->{
+  3.9729273099357214`*^9, 3.9729281050208235`*^9, 3.972928235940439*^9, 
+   3.972928417128789*^9, 3.9730147490658293`*^9, 3.9730149241528807`*^9, 
+   3.973015062223544*^9, 3.973015222556278*^9, 3.9730152685269876`*^9, 
+   3.973074446942734*^9, 3.9730745127682867`*^9, 3.9730756256479936`*^9, 
+   3.973097338609253*^9, {3.9730986022937384`*^9, 3.9730986193134713`*^9}, 
+   3.973149257231202*^9, 3.9731493671413636`*^9, 3.973149692796441*^9, 
+   3.973150325475565*^9},
+ CellLabel->
+  "During evaluation of \
+In[7191]:=",ExpressionUUID->"49c6a087-db21-4077-b3e7-6e11f5fe07f6"]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{923.5714285714286, 676.2857142857142},
+WindowMargins->{{Automatic, 248.1428571428571}, {
+  Automatic, 62.99999999999999}},
+FrontEndVersion->"13.3 for Microsoft Windows (64-bit) (July 24, 2023)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"3d372dfa-ee0d-4540-8d27-965aa2a1f8ab"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[580, 22, 28555, 740, 1665, "Input",ExpressionUUID->"816e2e89-b1ae-45cf-b3ec-5fb876b16b59"],
+Cell[CellGroupData[{
+Cell[29160, 766, 697, 12, 40, "Print",ExpressionUUID->"22429403-5d1c-4e71-a5da-61e32e8789a6"],
+Cell[29860, 780, 51162, 1885, 713, "Print",ExpressionUUID->"2db66ec6-9a1e-46d1-adc8-4850f7d5fb32"],
+Cell[81025, 2667, 673, 11, 75, "Print",ExpressionUUID->"d691f94b-47e0-4f56-8378-bbcb5d092435"],
+Cell[81701, 2680, 11123, 384, 260, "Print",ExpressionUUID->"1e1f51e3-0aaf-457d-8bbb-5a389245e4be"],
+Cell[92827, 3066, 679, 12, 75, "Print",ExpressionUUID->"03d8d7ff-00bb-499c-b7e6-eff210aba515"],
+Cell[93509, 3080, 13886, 422, 260, "Print",ExpressionUUID->"3ecd2030-356d-412c-9bea-0c3e8d6d64ea"],
+Cell[107398, 3504, 23436, 516, 365, "Print",ExpressionUUID->"a2bdcb5a-70bd-4580-ad04-67490bff4be6"],
+Cell[130837, 4022, 659, 11, 40, "Print",ExpressionUUID->"6dcddd56-7fb0-47e0-91fc-6cf7f93e74b2"],
+Cell[131499, 4035, 792, 15, 22, "Print",ExpressionUUID->"bf641b30-3a80-4857-8d31-0a6ac0951fed"],
+Cell[132294, 4052, 647, 11, 40, "Print",ExpressionUUID->"5128d4e2-75b2-4b67-98f3-5b67bdf81655"],
+Cell[132944, 4065, 1021, 23, 22, "Print",ExpressionUUID->"81b29f43-39d7-47c0-8451-32f3048e3f69"],
+Cell[133968, 4090, 1034, 23, 22, "Print",ExpressionUUID->"2bedc2a8-2c3d-41c1-9b1c-6e1b44f757e0"],
+Cell[135005, 4115, 652, 11, 40, "Print",ExpressionUUID->"e2385d40-2cd6-4b1e-b886-8e33ac00b715"],
+Cell[135660, 4128, 1020, 23, 22, "Print",ExpressionUUID->"f447f5b3-d2c6-49c0-9680-716d83d76dca"],
+Cell[136683, 4153, 1040, 23, 22, "Print",ExpressionUUID->"372a1dac-0215-42c4-9fef-51ce7add394d"],
+Cell[137726, 4178, 676, 12, 40, "Print",ExpressionUUID->"49c6a087-db21-4077-b3e7-6e11f5fe07f6"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
